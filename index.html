@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Developer Applications</title>
+<meta name="description" content="We're looking for experienced Java and Skript developers to join our team." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --base:#080c18; --raised:#111a2e; --overlay:#182138; --line:#27334e;
+  --ink:#f1f5f9; --muted:#94a3b8; --faint:#64748b;
+  --brand:#6366f1; --brand-soft:#818cf8; --accent:#a855f7; --accent-soft:#c084fc;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --radius:1rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--base); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(99,102,241,.35)}
+:focus-visible{outline:2px solid var(--brand-soft); outline-offset:2px; border-radius:6px}
+a{color:inherit}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.narrow{max-width:48rem;margin:0 auto;padding:0 1.25rem}
+
+/* --- type --- */
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em;line-height:1.1}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--faint)}
+.mono{font-family:'JetBrains Mono',monospace}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+
+/* --- surfaces --- */
+.glass{
+  border:1px solid rgba(39,51,78,.8); background:rgba(17,26,46,.7);
+  border-radius:var(--radius); backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 24px 60px -32px rgba(0,0,0,.8);
+}
+
+/* --- nav --- */
+header.nav{position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;transition:.3s}
+header.nav.scrolled{border-bottom-color:rgba(39,51,78,.7);background:rgba(8,12,24,.85);backdrop-filter:blur(16px)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:4rem}
+.brand{display:flex;align-items:center;gap:.625rem;text-decoration:none}
+.brand-mark{width:2rem;height:2rem;border-radius:.5rem;background:rgba(99,102,241,.15);color:var(--brand-soft);display:grid;place-items:center}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.875rem}
+.nav-links{display:none;gap:.25rem}
+@media(min-width:768px){.nav-links{display:flex}}
+.nav-links a{padding:.5rem .75rem;border-radius:.5rem;font-size:.875rem;color:var(--muted);text-decoration:none;transition:.2s}
+.nav-links a:hover{background:var(--overlay);color:var(--ink)}
+
+/* --- buttons --- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  border-radius:.75rem;font-weight:500;font-size:.875rem;font-family:inherit;
+  padding:0 1.25rem;height:2.75rem;border:0;cursor:pointer;text-decoration:none;
+  transition:all .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 10px 30px -12px rgba(99,102,241,.9)}
+.btn-primary:hover{background:var(--brand-soft)}
+.btn-outline{border:1px solid var(--line);background:rgba(17,26,46,.6);color:var(--ink)}
+.btn-outline:hover{border-color:rgba(99,102,241,.6);background:var(--overlay)}
+.btn-lg{height:3rem;padding:0 1.75rem;font-size:1rem}
+.btn:disabled{opacity:.5;pointer-events:none}
+
+/* --- hero --- */
+.hero{position:relative;overflow:hidden;padding:5rem 0}
+.voxel{
+  position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(rgba(39,51,78,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(39,51,78,.5) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 25%,transparent 75%);
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 25%,transparent 75%);
+}
+.glow{
+  position:absolute;left:50%;top:0;z-index:-1;width:820px;max-width:100%;height:420px;
+  transform:translateX(-50%);filter:blur(120px);opacity:.4;border-radius:9999px;
+  background:radial-gradient(circle,rgba(99,102,241,.5),rgba(168,85,247,.18) 55%,transparent 70%);
+}
+.hero h1{font-size:clamp(2.6rem,7vw,3.75rem);font-weight:700;margin-top:1.25rem;max-width:46rem}
+.grad{background:linear-gradient(90deg,var(--brand-soft),var(--accent-soft),var(--brand-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{margin-top:1.5rem;max-width:34rem;font-size:1.125rem;color:var(--muted)}
+.role-cards{display:grid;gap:1rem;margin-top:2.5rem;max-width:42rem}
+@media(min-width:640px){.role-cards{grid-template-columns:1fr 1fr}}
+.role-card{
+  display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;
+  padding:1.25rem;text-align:left;cursor:pointer;font-family:inherit;color:inherit;
+  border:1px solid rgba(39,51,78,.8);background:rgba(17,26,46,.7);border-radius:var(--radius);
+  transition:all .3s;
+}
+.role-card:hover{border-color:rgba(99,102,241,.6);box-shadow:0 18px 50px -24px rgba(99,102,241,.9)}
+.role-card.accent:hover{border-color:rgba(168,85,247,.6);box-shadow:0 18px 50px -24px rgba(168,85,247,.9)}
+.role-icon{width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--overlay);color:var(--brand-soft);display:grid;place-items:center}
+.role-card.accent .role-icon{color:var(--accent-soft)}
+.role-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1rem;display:block}
+.role-blurb{font-size:.875rem;color:var(--muted);margin-top:.375rem;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.5rem;max-width:42rem;border-top:1px solid rgba(39,51,78,.7);padding-top:2rem}
+.stat-v{font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:600}
+.stat-l{font-size:.75rem;color:var(--faint);margin-top:.25rem}
+
+/* --- sections --- */
+section.block{padding:5rem 0;scroll-margin-top:5rem}
+section.block h2{font-size:clamp(1.75rem,4vw,2.25rem);font-weight:700;margin-top:.75rem}
+.lead{margin-top:1rem;max-width:34rem;color:var(--muted)}
+.cards{display:grid;gap:1rem;margin-top:2.5rem}
+@media(min-width:768px){.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.cards{grid-template-columns:repeat(3,1fr)}}
+.req{padding:1.25rem;list-style:none;transition:.2s}
+.req:hover{border-color:rgba(99,102,241,.4)}
+.req-icon{width:2.25rem;height:2.25rem;border-radius:.5rem;background:rgba(99,102,241,.12);color:var(--brand-soft);display:grid;place-items:center}
+.req h3{font-size:1rem;font-weight:600;margin-top:1rem}
+.req p{font-size:.875rem;color:var(--muted);margin-top:.5rem}
+
+/* --- ai policy --- */
+.policy{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.06);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden}
+@media(min-width:640px){.policy{padding:2rem}}
+.policy-row{display:flex;flex-direction:column;gap:1.25rem}
+@media(min-width:640px){.policy-row{flex-direction:row}}
+.policy-icon{width:2.75rem;height:2.75rem;flex:0 0 auto;border-radius:.75rem;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.12);color:var(--warn);display:grid;place-items:center}
+.policy h2{font-size:1.5rem;font-weight:700}
+.policy-asks{display:grid;gap:.5rem;margin-top:.625rem;list-style:none}
+@media(min-width:640px){.policy-asks{grid-template-columns:repeat(3,1fr)}}
+.policy-asks li{border:1px solid rgba(251,191,36,.25);background:rgba(17,26,46,.6);border-radius:.5rem;padding:.625rem .75rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+
+/* --- process --- */
+.tracks{display:grid;gap:2.5rem;margin-top:2.5rem}
+@media(min-width:768px){.tracks{grid-template-columns:1fr 1fr;gap:4rem}}
+.tracks h3{font-size:1.125rem;font-weight:600}
+.track{list-style:none;margin-top:1.25rem}
+.track li{display:flex;gap:1rem;padding-bottom:1.5rem;position:relative}
+.track li:last-child{padding-bottom:0}
+.track li:not(:last-child)::before{content:"";position:absolute;left:15px;top:2.25rem;width:1px;height:calc(100% - 1.5rem);background:var(--line)}
+.track-num{width:2rem;height:2rem;flex:0 0 auto;border-radius:.5rem;border:1px solid var(--line);background:var(--overlay);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--brand-soft);position:relative;z-index:1}
+.track-t{font-size:.875rem;font-weight:500}
+.track-b{font-size:.875rem;color:var(--muted);margin-top:.25rem}
+
+/* --- faq --- */
+.faq{border-top:1px solid rgba(39,51,78,.7);margin-top:2.5rem}
+.faq-item{border-bottom:1px solid rgba(39,51,78,.7)}
+.faq-q{width:100%;display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;padding:1.25rem 0;background:0;border:0;cursor:pointer;text-align:left;color:inherit;font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:500;transition:.2s}
+.faq-q:hover{color:var(--brand-soft)}
+.faq-plus{flex:0 0 auto;color:var(--faint);transition:transform .3s,color .3s;margin-top:.125rem}
+.faq-item.open .faq-plus{transform:rotate(45deg);color:var(--brand-soft)}
+.faq-a{display:grid;grid-template-rows:0fr;opacity:0;transition:all .3s ease-out}
+.faq-item.open .faq-a{grid-template-rows:1fr;opacity:1}
+.faq-a > div{overflow:hidden}
+.faq-a p{padding:0 2rem 1.25rem 0;font-size:.875rem;color:var(--muted)}
+
+/* --- footer --- */
+footer{border-top:1px solid rgba(39,51,78,.7);background:rgba(17,26,46,.4);padding:3rem 0}
+.foot-top{display:flex;flex-direction:column;gap:2rem}
+@media(min-width:640px){.foot-top{flex-direction:row;justify-content:space-between;align-items:flex-start}}
+.foot-bottom{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(39,51,78,.7);display:flex;flex-direction:column;gap:.75rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--faint)}
+@media(min-width:640px){.foot-bottom{flex-direction:row;justify-content:space-between;align-items:center}}
+
+/* --- form --- */
+.form-shell{display:none;padding:3rem 0 4rem}
+.form-shell.active{display:block}
+.form-head{margin-bottom:2.5rem}
+.form-head h1{font-size:clamp(1.875rem,5vw,2.25rem);font-weight:700;margin-top:.75rem}
+.back{display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--muted);background:0;border:0;cursor:pointer;font-family:inherit;padding:0;transition:.2s}
+.back:hover{color:var(--ink)}
+.sec{padding:1.5rem;margin-bottom:1.25rem}
+@media(min-width:640px){.sec{padding:1.75rem}}
+.sec-head{display:flex;gap:1rem;align-items:flex-start}
+.sec-num{width:2rem;height:2rem;flex:0 0 auto;border-radius:.5rem;border:1px solid var(--line);background:var(--overlay);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--brand-soft);margin-top:.125rem}
+.sec-head h2{font-size:1.125rem;font-weight:600}
+.sec-head p{font-size:.875rem;color:var(--muted);margin-top:.25rem}
+.sec-body{margin-top:1.5rem;display:grid;gap:1.25rem}
+.grid2{display:grid;gap:1.25rem}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+
+label.lbl{display:block;font-size:.875rem;font-weight:500;margin-bottom:.375rem}
+.req-star{color:var(--brand-soft);margin-left:.25rem}
+.hint{font-size:.75rem;color:var(--faint);margin-top:.375rem}
+.err{font-size:.75rem;font-weight:500;color:var(--bad);margin-top:.375rem;display:none}
+.field.invalid .err{display:block}
+
+input[type=text],input[type=email],input[type=number],input[type=url],textarea,select{
+  width:100%;border:1px solid var(--line);background:rgba(24,33,56,.6);
+  border-radius:.75rem;padding:.625rem .875rem;font-size:.875rem;color:var(--ink);
+  font-family:inherit;transition:.2s;
+}
+textarea{resize:vertical;line-height:1.6;min-height:5.5rem}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--brand);background:var(--overlay);box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:rgba(248,113,113,.6)}
+select{appearance:none;padding-right:2.25rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;background-size:1rem}
+
+/* role picker inside form */
+.picker{display:grid;gap:.75rem}
+@media(min-width:640px){.picker{grid-template-columns:1fr 1fr}}
+.pick{border:1px solid var(--line);background:rgba(24,33,56,.4);border-radius:.75rem;padding:1rem;cursor:pointer;transition:.2s;text-align:left;font-family:inherit;color:inherit}
+.pick:hover{border-color:rgba(99,102,241,.5);background:var(--overlay)}
+.pick.on{border-color:var(--brand);background:rgba(99,102,241,.1);box-shadow:0 0 0 1px rgba(99,102,241,.35),0 12px 40px -12px rgba(99,102,241,.45)}
+.pick-i{width:2.25rem;height:2.25rem;border-radius:.5rem;background:var(--overlay);color:var(--muted);display:grid;place-items:center;transition:.2s}
+.pick.on .pick-i{background:var(--brand);color:#fff}
+.pick strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:1rem;margin-top:.75rem}
+.pick span{display:block;font-size:.875rem;color:var(--muted);margin-top:.25rem}
+
+/* checkbox groups */
+.chk-grid{display:grid;gap:.5rem;margin-top:.5rem}
+@media(min-width:640px){.chk-grid.c3{grid-template-columns:repeat(3,1fr)}.chk-grid.c2{grid-template-columns:1fr 1fr}}
+.chk{display:flex;align-items:center;gap:.625rem;border:1px solid var(--line);background:rgba(24,33,56,.4);border-radius:.75rem;padding:.625rem .875rem;cursor:pointer;transition:.2s;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+.chk:hover{border-color:rgba(99,102,241,.5);color:var(--ink)}
+.chk:has(input:checked){border-color:var(--brand);background:rgba(99,102,241,.1);color:var(--ink)}
+.chk input{width:1rem;height:1rem;accent-color:var(--brand);cursor:pointer}
+fieldset{border:0}
+legend{font-size:.875rem;font-weight:500;margin-bottom:.125rem}
+
+/* ratings */
+.rate-row{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}
+.rate{position:relative;width:2.5rem;height:2.5rem;border:1px solid var(--line);background:rgba(24,33,56,.5);border-radius:.5rem;display:grid;place-items:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.875rem;color:var(--muted);transition:.2s}
+.rate:hover{border-color:rgba(99,102,241,.5);color:var(--ink)}
+.rate:has(input:checked){border-color:var(--brand);background:var(--brand);color:#fff;box-shadow:0 0 0 1px rgba(99,102,241,.35),0 12px 40px -12px rgba(99,102,241,.45)}
+.rate:has(input:focus-visible){outline:2px solid var(--brand-soft);outline-offset:2px}
+.chk:has(input:focus-visible){outline:2px solid var(--brand-soft);outline-offset:2px}
+.rate input{position:absolute;width:1px;height:1px;opacity:0;margin:0;clip:rect(0 0 0 0);clip-path:inset(50%)}
+
+/* projects */
+.proj{border:1px solid var(--line);background:rgba(24,33,56,.4);border-radius:.75rem;padding:1rem;margin-bottom:1rem}
+.proj-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.proj-n{font-family:'JetBrains Mono',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
+.link-btn{background:0;border:0;cursor:pointer;font-family:inherit;font-size:.75rem;color:var(--faint);display:inline-flex;align-items:center;gap:.25rem;transition:.2s;padding:0}
+.link-btn:hover{color:var(--bad)}
+.link-btn.add{color:var(--brand-soft)}
+.link-btn.add:hover{color:var(--brand)}
+
+/* declaration */
+.declare{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.06);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem}
+.declare-check{display:flex;gap:.75rem;align-items:flex-start;margin-top:1rem;cursor:pointer}
+.declare-check input{width:1rem;height:1rem;margin-top:.2rem;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
+.declare-check span{font-size:.875rem}
+
+/* submit bar */
+.submit-bar{display:flex;flex-direction:column;gap:1rem;padding-bottom:2rem}
+@media(min-width:640px){.submit-bar{flex-direction:row;justify-content:space-between;align-items:center}}
+.saved-note{font-size:.75rem;color:var(--faint);font-family:'JetBrains Mono',monospace}
+
+/* error summary */
+.summary{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);border-radius:.75rem;padding:1rem;margin-bottom:1.25rem;display:none}
+.summary.show{display:block}
+.summary p{font-size:.875rem;color:var(--warn);font-weight:500}
+.summary ul{margin:.625rem 0 0 1.125rem;font-size:.8125rem;color:var(--warn)}
+.summary a{cursor:pointer;text-decoration:underline}
+.notice{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);border-radius:.75rem;padding:1rem 1.25rem;margin:1.5rem auto 0;max-width:34rem;display:none;text-align:left}
+.notice.show{display:block}
+.notice p{font-size:.875rem;color:var(--warn);margin:0}
+.made-by{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--faint)}
+.made-by strong{color:var(--brand-soft);font-weight:500}
+
+/* done panel */
+.done{display:none;text-align:center;padding:4rem 0}
+.done.active{display:block}
+.done-icon{width:3rem;height:3rem;margin:0 auto;border-radius:.75rem;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.12);color:var(--ok);display:grid;place-items:center}
+.done h1{font-size:1.5rem;font-weight:700;margin-top:1.5rem}
+.done p{font-size:.875rem;color:var(--muted);margin-top:.75rem;max-width:32rem;margin-left:auto;margin-right:auto}
+.done-actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-top:2rem}
+
+svg.i{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+svg.i-lg{width:1.25rem;height:1.25rem}
+.hidden{display:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="file-check" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 15l2 2 4-4"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M20 6a9 9 0 0 1-9 9h-2"/></symbol>
+  <symbol id="msg-code" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m10 8-2 2 2 2M14 8l2 2-2 2"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-3 8 3z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="check-circle" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+</svg>
+
+<!-- ============================== LANDING ============================== -->
+<div id="landing">
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark"><svg class="i"><use href="#terminal"/></svg></span>
+      <span class="brand-name">Developer Applications</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#requirements">Requirements</a>
+      <a href="#process">Process</a>
+      <a href="#ai-policy">AI policy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button class="btn btn-primary" data-open-form>Apply</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="voxel"></div><div class="glow"></div>
+    <div class="wrap">
+      <p class="eyebrow">Now hiring &middot; 2 open roles</p>
+      <h1>Developer<br><span class="grad">Applications</span></h1>
+      <p class="hero-sub">We&rsquo;re looking for experienced Java and Skript developers to join our team.</p>
+
+      <div class="role-cards">
+        <button class="role-card" data-open-form data-role="JAVA">
+          <span class="role-icon"><svg class="i i-lg"><use href="#code"/></svg></span>
+          <span>
+            <span class="role-title">Apply as Java Developer</span>
+            <span class="role-blurb">Paper, Velocity, Folia. Plugins that hold up under load.</span>
+          </span>
+        </button>
+        <button class="role-card accent" data-open-form data-role="SKRIPT">
+          <span class="role-icon"><svg class="i i-lg"><use href="#braces"/></svg></span>
+          <span>
+            <span class="role-title">Apply as Skript Developer</span>
+            <span class="role-blurb">Large scripts, addon depth, and clean event handling.</span>
+          </span>
+        </button>
+      </div>
+
+      <dl class="stats">
+        <div><dt class="stat-v">1 yr</dt><dd class="stat-l">Minimum experience</dd></div>
+        <div><dt class="stat-v">3</dt><dd class="stat-l">Projects to show</dd></div>
+        <div><dt class="stat-v">3&ndash;5 days</dt><dd class="stat-l">Typical reply time</dd></div>
+      </dl>
+
+      <p class="made-by" style="margin-top:2.5rem">Built by <strong>90thstreet</strong></p>
+    </div>
+  </section>
+
+  <section class="block" id="requirements">
+    <div class="wrap">
+      <p class="eyebrow">What we need from you</p>
+      <h2>Requirements</h2>
+      <p class="lead">All five apply to both roles. If you don&rsquo;t meet one of them yet, build for a few more months and come back &mdash; we&rsquo;d rather see stronger work than an early application.</p>
+      <ul class="cards">
+        <li class="req glass"><span class="req-icon"><svg class="i"><use href="#clock"/></svg></span>
+          <h3>Minimum 1 year of experience</h3><p>You&rsquo;ve been writing plugins or scripts for at least a year and can talk about what you&rsquo;d do differently now.</p></li>
+        <li class="req glass"><span class="req-icon"><svg class="i"><use href="#file-check"/></svg></span>
+          <h3>Proof of previous work</h3><p>Link something real: a built JAR, a screen recording, a write-up, or the source itself.</p></li>
+        <li class="req glass"><span class="req-icon"><svg class="i"><use href="#git"/></svg></span>
+          <h3>One public open-source repository</h3><p>A repository we can open without asking for access. We check the commit history, not just the README.</p></li>
+        <li class="req glass"><span class="req-icon"><svg class="i"><use href="#msg-code"/></svg></span>
+          <h3>You can explain your own code</h3><p>We may ask you to walk through a file, change its behaviour, or find a bug in it while we watch.</p></li>
+        <li class="req glass"><span class="req-icon"><svg class="i"><use href="#shield"/></svg></span>
+          <h3>No AI-generated applications</h3><p>Neither the answers nor the code you submit. We ask follow-up questions that make this obvious quickly.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="ai-policy" style="padding-top:0">
+    <div class="wrap">
+      <div class="policy">
+        <div class="policy-row">
+          <span class="policy-icon"><svg class="i i-lg"><use href="#shield"/></svg></span>
+          <div>
+            <h2>AI Policy</h2>
+            <p style="margin-top:.75rem;font-size:.9375rem">Applications primarily generated by AI are not accepted. Applicants must genuinely understand every line of submitted code.</p>
+            <p style="margin-top:1.25rem;font-size:.875rem;font-weight:500">Staff may ask you to:</p>
+            <ul class="policy-asks">
+              <li>Explain your code</li><li>Modify it live</li><li>Debug it on the spot</li>
+            </ul>
+            <p style="margin-top:1.25rem;font-size:.875rem" class="muted">Failure to demonstrate ownership of your submission may result in rejection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="process">
+    <div class="wrap">
+      <p class="eyebrow">Start to finish</p>
+      <h2>How this works</h2>
+      <p class="lead">Two stages, in order. The steps are numbered because they genuinely happen in sequence.</p>
+      <div class="tracks">
+        <div>
+          <h3>Application process</h3>
+          <ol class="track">
+            <li><span class="track-num">01</span><div><p class="track-t">Pick your role</p><p class="track-b">Java or Skript. The questions change to match &mdash; answer the set you know.</p></div></li>
+            <li><span class="track-num">02</span><div><p class="track-t">Show three projects</p><p class="track-b">Name, link, and a short description of what you actually built in each.</p></div></li>
+            <li><span class="track-num">03</span><div><p class="track-t">Link your proof</p><p class="track-b">A repo, a release, a Drive folder, or a recording of the thing running.</p></div></li>
+            <li><span class="track-num">04</span><div><p class="track-t">Download and send</p><p class="track-b">The form gives you a PDF. Send it to us on Discord.</p></div></li>
+          </ol>
+        </div>
+        <div>
+          <h3>Selection process</h3>
+          <ol class="track">
+            <li><span class="track-num">01</span><div><p class="track-t">First read</p><p class="track-b">A staff member reads the whole application. No filtering by keyword.</p></div></li>
+            <li><span class="track-num">02</span><div><p class="track-t">Repository review</p><p class="track-b">We open your repo and read the commit history and a couple of files.</p></div></li>
+            <li><span class="track-num">03</span><div><p class="track-t">Live technical call</p><p class="track-b">30 minutes on Discord. Explain a section, then change or debug it with us.</p></div></li>
+            <li><span class="track-num">04</span><div><p class="track-t">Decision</p><p class="track-b">Accepted, declined, or asked back later. Everyone gets an answer either way.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="narrow">
+      <p class="eyebrow">Before you ask</p>
+      <h2>FAQ</h2>
+      <div class="faq" id="faq-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div style="max-width:20rem">
+        <a class="brand" href="#top">
+          <span class="brand-mark"><svg class="i"><use href="#terminal"/></svg></span>
+          <span class="brand-name">Developer Applications</span>
+        </a>
+        <p style="margin-top:1rem;font-size:.875rem" class="muted">Read by a person, every time. If your application goes quiet for more than a week, chase us in the Discord.</p>
+      </div>
+      <div style="display:flex;gap:4rem;font-size:.875rem">
+        <div>
+          <p class="eyebrow">Applying</p>
+          <ul style="list-style:none;margin-top:.75rem;display:grid;gap:.5rem">
+            <li><button class="link-btn" data-open-form data-role="JAVA" style="color:var(--muted)">Java Developer</button></li>
+            <li><button class="link-btn" data-open-form data-role="SKRIPT" style="color:var(--muted)">Skript Developer</button></li>
+            <li><a href="#requirements" class="muted" style="text-decoration:none">Requirements</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Info</p>
+          <ul style="list-style:none;margin-top:.75rem;display:grid;gap:.5rem">
+            <li><a href="#process" class="muted" style="text-decoration:none">Process</a></li>
+            <li><a href="#ai-policy" class="muted" style="text-decoration:none">AI policy</a></li>
+            <li><a href="#faq" class="muted" style="text-decoration:none">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>&copy; <span id="year"></span> Developer Applications &middot; made by <strong style="color:var(--brand-soft);font-weight:500">90thstreet</strong></p>
+      <p>Not affiliated with Mojang Studios or Microsoft.</p>
+    </div>
+  </div>
+</footer>
+</div>
+
+<!-- ============================== FORM ============================== -->
+<div class="form-shell" id="form-shell">
+  <div class="narrow">
+    <div class="form-head">
+      <button class="back" id="back-btn"><svg class="i"><use href="#arrow-left"/></svg> Back to the listing</button>
+      <p class="eyebrow" style="margin-top:1.5rem">Developer application</p>
+      <h1>Tell us what you&rsquo;ve built</h1>
+      <p class="lead">Takes about 20 minutes if you have your project links to hand. Nothing is sent anywhere &mdash; you download a PDF at the end and send it to us yourself.</p>
+    </div>
+
+    <div class="summary" id="summary"><p>These were left blank or incomplete. You can still export &mdash; they'll show as &ldquo;Not answered&rdquo; in the PDF:</p><ul id="summary-list"></ul></div>
+
+    <form id="app-form" novalidate>
+      <!-- 01 role -->
+      <section class="sec glass">
+        <div class="sec-head"><span class="sec-num">01</span><div><h2>Which role?</h2><p>The rest of the form changes to match.</p></div></div>
+        <div class="sec-body">
+          <div class="field" id="f-role">
+            <div class="picker">
+              <button type="button" class="pick" data-pick="JAVA">
+                <span class="pick-i"><svg class="i"><use href="#code"/></svg></span>
+                <strong>Java Developer</strong><span>Plugins against Paper, Spigot, Velocity, Bukkit or Folia.</span>
+              </button>
+              <button type="button" class="pick" data-pick="SKRIPT">
+                <span class="pick-i"><svg class="i"><use href="#braces"/></svg></span>
+                <strong>Skript Developer</strong><span>Large scripts, addons, and event-heavy server logic.</span>
+              </button>
+            </div>
+            <p class="err">Choose the role you&rsquo;re applying for</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="rest" class="hidden">
+        <!-- 02 about -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">02</span><div><h2>About you</h2></div></div>
+          <div class="sec-body">
+            <div class="grid2">
+              <div class="field" data-name="minecraftUsername">
+                <label class="lbl" for="minecraftUsername">Minecraft username<span class="req-star">*</span></label>
+                <input id="minecraftUsername" name="minecraftUsername" type="text" placeholder="Notch" autocomplete="off">
+                <p class="err">3&ndash;16 characters, letters, numbers and underscores only</p>
+              </div>
+              <div class="field" data-name="discordUsername">
+                <label class="lbl" for="discordUsername">Discord username<span class="req-star">*</span></label>
+                <input id="discordUsername" name="discordUsername" type="text" placeholder="yourname" autocomplete="off">
+                <p class="err">Enter your Discord username</p>
+              </div>
+              <div class="field" data-name="email">
+                <label class="lbl" for="email">Email<span class="req-star">*</span></label>
+                <input id="email" name="email" type="email" placeholder="you@example.com">
+                <p class="hint">So we can reply. It goes on the PDF.</p>
+                <p class="err">Enter a valid email address</p>
+              </div>
+              <div class="field" data-name="age">
+                <label class="lbl" for="age">Age<span class="req-star">*</span></label>
+                <input id="age" name="age" type="number" min="13" max="99" placeholder="19">
+                <p class="err">You must be at least 13 to apply</p>
+              </div>
+              <div class="field" data-name="country">
+                <label class="lbl" for="country">Country<span class="req-star">*</span></label>
+                <input id="country" name="country" type="text" placeholder="United Kingdom">
+                <p class="err">Country is required</p>
+              </div>
+              <div class="field" data-name="timezone">
+                <label class="lbl" for="timezone">Timezone<span class="req-star">*</span></label>
+                <input id="timezone" name="timezone" type="text" placeholder="GMT / UTC+0">
+                <p class="err">Timezone is required</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 experience -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">03</span><div><h2>Experience and availability</h2></div></div>
+          <div class="sec-body">
+            <div class="grid2">
+              <div class="field" data-name="yearsExperience">
+                <label class="lbl" for="yearsExperience">Years of experience<span class="req-star">*</span></label>
+                <input id="yearsExperience" name="yearsExperience" type="number" step="0.5" min="1" placeholder="3">
+                <p class="hint">One year minimum. Half years are fine &mdash; 1.5, 2.5.</p>
+                <p class="err">We require a minimum of 1 year of experience</p>
+              </div>
+              <div class="field" data-name="hoursPerWeek">
+                <label class="lbl" for="hoursPerWeek">Availability (hours per week)<span class="req-star">*</span></label>
+                <input id="hoursPerWeek" name="hoursPerWeek" type="number" min="1" max="80" placeholder="10">
+                <p class="hint">Be realistic. We plan work around what you tell us.</p>
+                <p class="err">Enter between 1 and 80 hours</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 portfolio -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">04</span><div><h2>Portfolio</h2><p>At least three projects, with links we can open.</p></div></div>
+          <div class="sec-body">
+            <div class="field" id="f-projects">
+              <div id="projects"></div>
+              <button type="button" class="link-btn add" id="add-project"><svg class="i" style="width:.875rem;height:.875rem"><use href="#plus"/></svg> Add another project</button>
+              <p class="err">Fill in all three projects &mdash; name, link and description</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 repo + proof -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">05</span><div><h2>Repository and proof</h2></div></div>
+          <div class="sec-body">
+            <div class="field" data-name="repositoryUrl">
+              <label class="lbl" for="repositoryUrl">Open-source repository<span class="req-star">*</span></label>
+              <input id="repositoryUrl" name="repositoryUrl" type="url" placeholder="https://github.com/you/your-plugin">
+              <p class="hint">Public repository on GitHub, GitLab, Bitbucket or Codeberg.</p>
+              <p class="err">Link a public repository on GitHub, GitLab, Bitbucket or Codeberg</p>
+            </div>
+            <div class="field" data-name="proofLinks">
+              <label class="lbl" for="proofLinks">Proof of work &mdash; links<span class="req-star">*</span></label>
+              <textarea id="proofLinks" name="proofLinks" rows="4" placeholder="https://github.com/you/plugin/releases/tag/v2.1&#10;https://youtu.be/your-demo-recording&#10;https://drive.google.com/your-folder"></textarea>
+              <p class="hint">One link per line. A GitHub release, a YouTube demo, a Drive folder, a Gist &mdash; anything we can open. Make sure sharing is turned on.</p>
+              <p class="err">Add at least one link we can open</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 JAVA -->
+        <section class="sec glass hidden" id="sec-java">
+          <div class="sec-head"><span class="sec-num">06</span><div><h2>Java experience</h2></div></div>
+          <div class="sec-body">
+            <fieldset class="field" data-name="javaApis">
+              <legend>Minecraft APIs you&rsquo;ve used<span class="req-star">*</span></legend>
+              <div class="chk-grid c3" data-chk="javaApis" data-options="Paper,Spigot,Velocity,Bukkit,Folia,Adventure API"></div>
+              <p class="err">Select at least one API</p>
+            </fieldset>
+            <fieldset class="field" data-name="javaDatabases">
+              <legend>Database experience<span class="req-star">*</span></legend>
+              <div class="chk-grid c2" data-chk="javaDatabases" data-options="MySQL,PostgreSQL,SQLite,MongoDB"></div>
+              <p class="err">Select at least one database</p>
+            </fieldset>
+            <fieldset class="field" data-name="javaLanguages">
+              <legend>Languages<span class="req-star">*</span></legend>
+              <div class="chk-grid c3" data-chk="javaLanguages" data-options="Java,Kotlin,Other"></div>
+              <p class="err">Select at least one language</p>
+            </fieldset>
+            <div class="field" data-name="buildTool">
+              <label class="lbl" for="buildTool">Build tool<span class="req-star">*</span></label>
+              <select id="buildTool" name="buildTool">
+                <option value="">Choose one</option>
+                <option>Gradle</option><option>Maven</option><option>Both</option><option>Neither</option>
+              </select>
+              <p class="err">Pick your build tool</p>
+            </div>
+            <div>
+              <label class="chk" style="max-width:24rem"><input type="checkbox" id="usesDI" name="usesDI"> I&rsquo;ve used dependency injection in a plugin</label>
+              <div class="field hidden" id="f-di" data-name="diDetails" style="margin-top:1rem">
+                <label class="lbl" for="diDetails">Which framework, and what for?</label>
+                <textarea id="diDetails" name="diDetails" rows="3" placeholder="Guice for service wiring across a multi-module plugin&hellip;"></textarea>
+              </div>
+            </div>
+            <div class="field" data-name="largestPlugin">
+              <label class="lbl" for="largestPlugin">Describe your largest plugin<span class="req-star">*</span></label>
+              <textarea id="largestPlugin" name="largestPlugin" rows="6" placeholder="A season-based skyblock core, ~14k lines across 40 classes&hellip;"></textarea>
+              <p class="hint">What it does, roughly how big it is, and the hardest problem you solved in it.</p>
+              <p class="err">Write at least 100 characters</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 SKRIPT -->
+        <section class="sec glass hidden" id="sec-skript">
+          <div class="sec-head"><span class="sec-num">06</span><div><h2>Skript experience</h2></div></div>
+          <div class="sec-body">
+            <fieldset class="field" data-name="skriptAddons">
+              <legend>Addons you&rsquo;ve worked with<span class="req-star">*</span></legend>
+              <div class="chk-grid c3" data-chk="skriptAddons" data-options="SkBee,skript-reflect,SkQuery,TuSKe,SkRayFall,Other"></div>
+              <p class="err">Select at least one addon</p>
+            </fieldset>
+            <div class="field hidden" id="f-addon-other" data-name="skriptAddonOther">
+              <label class="lbl" for="skriptAddonOther">Which other addons?</label>
+              <input id="skriptAddonOther" name="skriptAddonOther" type="text" placeholder="skript-gui, SkriptYAML&hellip;">
+            </div>
+            <div class="field" data-name="skriptLines" style="max-width:20rem">
+              <label class="lbl" for="skriptLines">Approximate lines of code<span class="req-star">*</span></label>
+              <input id="skriptLines" name="skriptLines" type="number" min="1" placeholder="4200">
+              <p class="hint">In your largest single Skript.</p>
+              <p class="err">Enter an approximate line count</p>
+            </div>
+            <div class="field" data-name="largestSkript">
+              <label class="lbl" for="largestSkript">Describe your largest Skript<span class="req-star">*</span></label>
+              <textarea id="largestSkript" name="largestSkript" rows="6" placeholder="A custom enchantment and prestige system split across 9 files&hellip;"></textarea>
+              <p class="hint">What it does, how it&rsquo;s structured, and the hardest problem you solved in it.</p>
+              <p class="err">Write at least 100 characters</p>
+            </div>
+            <div class="field" data-name="largeServerExp">
+              <label class="lbl" for="largeServerExp">Experience on large servers<span class="req-star">*</span></label>
+              <textarea id="largeServerExp" name="largeServerExp" rows="4"></textarea>
+              <p class="hint">Player counts you&rsquo;ve worked at, and what broke first when it got busy.</p>
+              <p class="err">Write at least 60 characters</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 craft -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">07</span><div><h2>How you work</h2></div></div>
+          <div class="sec-body">
+            <div class="field" data-name="optimisation">
+              <label class="lbl" for="optimisation">Optimisation techniques<span class="req-star">*</span></label>
+              <textarea id="optimisation" name="optimisation" rows="5"></textarea>
+              <p class="hint">What you actually do when something is too slow &mdash; with an example.</p>
+              <p class="err">Write at least 60 characters</p>
+            </div>
+            <div class="field" data-name="debugging">
+              <label class="lbl" for="debugging">Debugging workflow<span class="req-star">*</span></label>
+              <textarea id="debugging" name="debugging" rows="5"></textarea>
+              <p class="hint">Your process from bug report to fix. Tools count, but so does the order you do things in.</p>
+              <p class="err">Write at least 60 characters</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 08 ratings -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">08</span><div><h2>Skill ratings</h2><p>Rate yourself honestly from 1 to 10. We&rsquo;d rather see a 5 you can back up than a 9 you can&rsquo;t.</p></div></div>
+          <div class="sec-body" id="ratings"></div>
+        </section>
+
+        <!-- 09 scenarios -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">09</span><div><h2>Scenarios</h2></div></div>
+          <div class="sec-body">
+            <div class="field" data-name="scenarioBreakingUpdate">
+              <label class="lbl" for="scenarioBreakingUpdate">A recent Minecraft update broke your plugin. How do you fix it?<span class="req-star">*</span></label>
+              <textarea id="scenarioBreakingUpdate" name="scenarioBreakingUpdate" rows="5"></textarea>
+              <p class="err">Write at least 80 characters</p>
+            </div>
+            <div class="field" data-name="scenarioCannotRepro">
+              <label class="lbl" for="scenarioCannotRepro">A player reports an issue you cannot reproduce. What steps do you take?<span class="req-star">*</span></label>
+              <textarea id="scenarioCannotRepro" name="scenarioCannotRepro" rows="5"></textarea>
+              <p class="err">Write at least 80 characters</p>
+            </div>
+            <div class="field" data-name="scenarioHardestProject">
+              <label class="lbl" for="scenarioHardestProject">Describe your hardest development project.<span class="req-star">*</span></label>
+              <textarea id="scenarioHardestProject" name="scenarioHardestProject" rows="5"></textarea>
+              <p class="err">Write at least 80 characters</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 extra -->
+        <section class="sec glass">
+          <div class="sec-head"><span class="sec-num">10</span><div><h2>Anything else?</h2></div></div>
+          <div class="sec-body">
+            <div class="field" data-name="additionalInfo">
+              <label class="lbl" for="additionalInfo">Additional information</label>
+              <textarea id="additionalInfo" name="additionalInfo" rows="4" placeholder="Optional. Availability quirks, references, anything we should know."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- declaration -->
+        <div class="declare">
+          <div class="policy-row">
+            <span class="policy-icon"><svg class="i i-lg"><use href="#shield"/></svg></span>
+            <div>
+              <h2 style="font-size:1.125rem;font-family:'Space Grotesk',sans-serif;font-weight:600">AI Policy</h2>
+              <p style="margin-top:.5rem;font-size:.875rem">Applications primarily generated by AI are not accepted. You must genuinely understand every line of code you submit. Staff may ask you to explain it, modify it live, or debug it. Failure to demonstrate ownership may result in rejection.</p>
+              <div class="field" data-name="aiPolicyAccepted">
+                <label class="declare-check"><input type="checkbox" id="aiPolicyAccepted" name="aiPolicyAccepted">
+                  <span>I wrote this application myself and I can explain, modify and debug every line of code I&rsquo;ve submitted.</span></label>
+                <p class="err">You must accept the AI policy to continue</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-bar">
+          <p class="saved-note" id="saved-note">Your answers are saved in this browser as you type.</p>
+          <button type="submit" class="btn btn-primary btn-lg"><svg class="i"><use href="#download"/></svg> Download my application as PDF</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================== DONE ============================== -->
+<div class="done" id="done">
+  <div class="narrow">
+    <span class="done-icon"><svg class="i i-lg"><use href="#check-circle"/></svg></span>
+    <h1>Your PDF is downloading</h1>
+    <p>Check your downloads folder for <strong id="pdf-name" class="mono"></strong>. Open it and read it through before you send it &mdash; what&rsquo;s in that file is what we&rsquo;ll review.</p>
+    <p><strong>Send it to us on Discord</strong> and we&rsquo;ll get back to you in 3&ndash;5 days.</p>
+    <div class="notice" id="gap-notice"><p id="gap-text"></p></div>
+    <p class="faint" style="font-size:.8125rem;margin-top:1.5rem">Nothing was uploaded anywhere. The PDF exists only on your computer until you send it.</p>
+    <div class="done-actions">
+      <button class="btn btn-primary" id="redownload"><svg class="i"><use href="#download"/></svg> Download again</button>
+      <button class="btn btn-outline" id="edit-again">Back to my answers</button>
+      <button class="btn btn-outline" id="start-over">Clear and start over</button>
+    </div>
+    <p class="made-by" style="margin-top:3rem">Built by <strong>90thstreet</strong></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "dev-application-draft-v1";
+  var $  = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------------------------------------------------------- FAQ */
+  var FAQS = [
+    ["How long does a decision take?", "Three to five days for a first response. If we invite you to a call, the whole process usually finishes inside two weeks."],
+    ["Can I apply for both roles?", "Send one application for the role you're strongest in. If we think you'd fit the other one better, we'll say so."],
+    ["What counts as proof of work?", "A link to a GitHub release, a screen recording of the thing running, a Drive folder of source, or a write-up. Anything that shows the work is yours."],
+    ["My best work is on a private server. What do I do?", "Record it or write it up and link that. We still need one public repository as well, even if it's a smaller side project."],
+    ["How much time do I need to commit?", "Tell us your real weekly availability. We'd rather have six honest hours than twenty that never materialise."],
+    ["Is the position paid?", "Yes. We agree rates individually once we've seen your work and talked through scope."],
+    ["Do you allow AI tools at all?", "For your own workflow, that's your business. What we don't accept is an application or code submission you can't fully explain, change, and debug yourself."],
+    ["Can I reapply if I'm declined?", "Yes, after three months, with newer work. Reapplying with the same portfolio usually gets the same answer."]
+  ];
+
+  var faqList = $("#faq-list");
+  FAQS.forEach(function (pair, i) {
+    var item = document.createElement("div");
+    item.className = "faq-item" + (i === 0 ? " open" : "");
+    item.innerHTML =
+      '<button class="faq-q" type="button" aria-expanded="' + (i === 0) + '">' + pair[0] +
+      '<svg class="i faq-plus"><use href="#plus"/></svg></button>' +
+      '<div class="faq-a"><div><p>' + pair[1] + '</p></div></div>';
+    item.querySelector(".faq-q").addEventListener("click", function () {
+      var open = item.classList.toggle("open");
+      this.setAttribute("aria-expanded", open);
+    });
+    faqList.appendChild(item);
+  });
+
+  $("#year").textContent = new Date().getFullYear();
+
+  var nav = $("#nav");
+  window.addEventListener("scroll", function () {
+    nav.classList.toggle("scrolled", window.scrollY > 16);
+  }, { passive: true });
+
+  /* ------------------------------------------------------- build controls */
+  var RATINGS = [
+    ["ratingJava", "Java"], ["ratingSkript", "Skript"], ["ratingGit", "Git"],
+    ["ratingDebugging", "Debugging"], ["ratingOptimisation", "Optimisation"]
+  ];
+
+  var ratingsHost = $("#ratings");
+  RATINGS.forEach(function (pair) {
+    var set = document.createElement("fieldset");
+    set.className = "field";
+    set.setAttribute("data-name", pair[0]);
+    var row = '<legend>' + pair[1] + '<span class="req-star">*</span></legend><div class="rate-row">';
+    for (var n = 1; n <= 10; n++) {
+      row += '<label class="rate"><input type="radio" name="' + pair[0] + '" value="' + n + '">' + n + '</label>';
+    }
+    set.innerHTML = row + '</div><p class="err">Pick a rating from 1 to 10</p>';
+    ratingsHost.appendChild(set);
+  });
+
+  $$("[data-chk]").forEach(function (host) {
+    var name = host.getAttribute("data-chk");
+    host.getAttribute("data-options").split(",").forEach(function (option) {
+      var label = document.createElement("label");
+      label.className = "chk";
+      label.innerHTML = '<input type="checkbox" name="' + name + '" value="' + option + '"><span>' + option + '</span>';
+      host.appendChild(label);
+    });
+  });
+
+  /* ------------------------------------------------------------ projects */
+  var projectsHost = $("#projects");
+
+  function addProject() {
+    var index = projectsHost.children.length;
+    if (index >= 10) return;
+    var box = document.createElement("div");
+    box.className = "proj";
+    box.innerHTML =
+      '<div class="proj-head"><span class="proj-n">Project ' + (index + 1) + '</span>' +
+      '<button type="button" class="link-btn remove"><svg class="i" style="width:.875rem;height:.875rem"><use href="#trash"/></svg> Remove</button></div>' +
+      '<div class="grid2">' +
+      '<div><label class="lbl">Name<span class="req-star">*</span></label><input type="text" data-p="name" placeholder="CombatLogX rewrite"></div>' +
+      '<div><label class="lbl">Link<span class="req-star">*</span></label><input type="url" data-p="url" placeholder="https://github.com/you/project"></div>' +
+      '</div>' +
+      '<div style="margin-top:1rem"><label class="lbl">What did you build?<span class="req-star">*</span></label>' +
+      '<textarea data-p="description" rows="3" placeholder="A combat-tagging plugin for a 400-player network. I handled the tag state machine and the async database writes&hellip;"></textarea>' +
+      '<p class="hint">What the project does, what you were responsible for, and one thing that was hard about it.</p></div>';
+    box.querySelector(".remove").addEventListener("click", function () {
+      if (projectsHost.children.length <= 3) return;
+      box.remove();
+      renumber();
+      save();
+    });
+    projectsHost.appendChild(box);
+    renumber();
+  }
+
+  function renumber() {
+    $$(".proj", projectsHost).forEach(function (box, i) {
+      box.querySelector(".proj-n").textContent = "Project " + (i + 1);
+      box.querySelector(".remove").style.display = projectsHost.children.length > 3 ? "" : "none";
+    });
+  }
+
+  for (var p = 0; p < 3; p++) addProject();
+  $("#add-project").addEventListener("click", function () { addProject(); save(); });
+
+  /* ------------------------------------------------------ role switching */
+  var role = null;
+
+  function setRole(next) {
+    role = next;
+    $$(".pick").forEach(function (button) {
+      button.classList.toggle("on", button.getAttribute("data-pick") === next);
+    });
+    $("#rest").classList.remove("hidden");
+    $("#sec-java").classList.toggle("hidden", next !== "JAVA");
+    $("#sec-skript").classList.toggle("hidden", next !== "SKRIPT");
+    clearError($("#f-role"));
+  }
+
+  $$(".pick").forEach(function (button) {
+    button.addEventListener("click", function () {
+      setRole(button.getAttribute("data-pick"));
+      save();
+    });
+  });
+
+  $("#usesDI").addEventListener("change", function () {
+    $("#f-di").classList.toggle("hidden", !this.checked);
+  });
+
+  function syncAddonOther() {
+    var other = $$('input[name="skriptAddons"]').some(function (input) {
+      return input.checked && input.value === "Other";
+    });
+    $("#f-addon-other").classList.toggle("hidden", !other);
+  }
+  $$('input[name="skriptAddons"]').forEach(function (input) {
+    input.addEventListener("change", syncAddonOther);
+  });
+
+  /* ------------------------------------------------------------ routing */
+  function openForm(preset) {
+    $("#landing").classList.add("hidden");
+    $("#done").classList.remove("active");
+    $("#form-shell").classList.add("active");
+    if (preset) setRole(preset);
+    window.scrollTo(0, 0);
+  }
+
+  function openLanding() {
+    $("#form-shell").classList.remove("active");
+    $("#done").classList.remove("active");
+    $("#landing").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+
+  $$("[data-open-form]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      openForm(button.getAttribute("data-role"));
+    });
+  });
+  $("#back-btn").addEventListener("click", openLanding);
+
+  /* --------------------------------------------------------- collect data */
+  function val(id) { var el = $("#" + id); return el ? el.value.trim() : ""; }
+  function checkedValues(name) {
+    return $$('input[name="' + name + '"]:checked').map(function (i) { return i.value; });
+  }
+  function radioValue(name) {
+    var hit = $('input[name="' + name + '"]:checked');
+    return hit ? Number(hit.value) : null;
+  }
+
+  function collect() {
+    var projects = $$(".proj", projectsHost).map(function (box) {
+      return {
+        name: box.querySelector('[data-p="name"]').value.trim(),
+        url: box.querySelector('[data-p="url"]').value.trim(),
+        description: box.querySelector('[data-p="description"]').value.trim()
+      };
+    });
+
+    var data = {
+      role: role,
+      minecraftUsername: val("minecraftUsername"),
+      discordUsername: val("discordUsername"),
+      email: val("email"),
+      age: val("age"),
+      country: val("country"),
+      timezone: val("timezone"),
+      yearsExperience: val("yearsExperience"),
+      hoursPerWeek: val("hoursPerWeek"),
+      projects: projects,
+      repositoryUrl: val("repositoryUrl"),
+      proofLinks: val("proofLinks"),
+      optimisation: val("optimisation"),
+      debugging: val("debugging"),
+      scenarioBreakingUpdate: val("scenarioBreakingUpdate"),
+      scenarioCannotRepro: val("scenarioCannotRepro"),
+      scenarioHardestProject: val("scenarioHardestProject"),
+      additionalInfo: val("additionalInfo"),
+      aiPolicyAccepted: $("#aiPolicyAccepted").checked,
+      javaApis: checkedValues("javaApis"),
+      javaDatabases: checkedValues("javaDatabases"),
+      javaLanguages: checkedValues("javaLanguages"),
+      usesDI: $("#usesDI").checked,
+      diDetails: val("diDetails"),
+      buildTool: val("buildTool"),
+      largestPlugin: val("largestPlugin"),
+      skriptAddons: checkedValues("skriptAddons"),
+      skriptAddonOther: val("skriptAddonOther"),
+      skriptLines: val("skriptLines"),
+      largestSkript: val("largestSkript"),
+      largeServerExp: val("largeServerExp")
+    };
+    RATINGS.forEach(function (pair) { data[pair[0]] = radioValue(pair[0]); });
+    return data;
+  }
+
+  /* ---------------------------------------------------------- validation */
+  function fieldFor(name) { return $('[data-name="' + name + '"]'); }
+  function clearError(el) { if (el) el.classList.remove("invalid"); }
+
+  function markError(name, list, label) {
+    var el = fieldFor(name);
+    if (el) el.classList.add("invalid");
+    list.push({ name: name, label: label, el: el });
+  }
+
+  var MC_RE = /^[A-Za-z0-9_]{3,16}$/;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var REPO_RE = /^https?:\/\/(www\.)?(github|gitlab|bitbucket|codeberg)\.(com|org)\/.+/i;
+
+  function validate(data) {
+    var bad = [];
+    $$(".field").forEach(clearError);
+
+    if (!data.role) { $("#f-role").classList.add("invalid"); bad.push({ name: "role", label: "Choose a role", el: $("#f-role") }); }
+
+    if (!MC_RE.test(data.minecraftUsername)) markError("minecraftUsername", bad, "Minecraft username");
+    if (data.discordUsername.length < 2) markError("discordUsername", bad, "Discord username");
+    if (!EMAIL_RE.test(data.email)) markError("email", bad, "Email");
+    if (!(Number(data.age) >= 13 && Number(data.age) <= 99)) markError("age", bad, "Age");
+    if (data.country.length < 2) markError("country", bad, "Country");
+    if (data.timezone.length < 2) markError("timezone", bad, "Timezone");
+
+    if (!(Number(data.yearsExperience) >= 1)) markError("yearsExperience", bad, "Years of experience");
+    if (!(Number(data.hoursPerWeek) >= 1 && Number(data.hoursPerWeek) <= 80)) markError("hoursPerWeek", bad, "Weekly availability");
+
+    var filled = data.projects.filter(function (project) {
+      return project.name.length >= 2 && /^https?:\/\//i.test(project.url) && project.description.length >= 20;
+    });
+    if (filled.length < 3) {
+      $("#f-projects").classList.add("invalid");
+      bad.push({ name: "projects", label: "Three complete projects", el: $("#f-projects") });
+    }
+
+    if (!REPO_RE.test(data.repositoryUrl)) markError("repositoryUrl", bad, "Repository link");
+
+    var links = data.proofLinks.split(/\n+/).filter(function (line) { return /^https?:\/\//i.test(line.trim()); });
+    if (!links.length) markError("proofLinks", bad, "Proof of work links");
+
+    if (data.optimisation.length < 60) markError("optimisation", bad, "Optimisation techniques");
+    if (data.debugging.length < 60) markError("debugging", bad, "Debugging workflow");
+
+    if (data.role === "JAVA") {
+      if (!data.javaApis.length) markError("javaApis", bad, "Minecraft APIs");
+      if (!data.javaDatabases.length) markError("javaDatabases", bad, "Database experience");
+      if (!data.javaLanguages.length) markError("javaLanguages", bad, "Languages");
+      if (!data.buildTool) markError("buildTool", bad, "Build tool");
+      if (data.largestPlugin.length < 100) markError("largestPlugin", bad, "Largest plugin");
+    } else if (data.role === "SKRIPT") {
+      if (!data.skriptAddons.length) markError("skriptAddons", bad, "Skript addons");
+      if (!(Number(data.skriptLines) >= 1)) markError("skriptLines", bad, "Lines of code");
+      if (data.largestSkript.length < 100) markError("largestSkript", bad, "Largest Skript");
+      if (data.largeServerExp.length < 60) markError("largeServerExp", bad, "Large server experience");
+    }
+
+    RATINGS.forEach(function (pair) {
+      if (!data[pair[0]]) markError(pair[0], bad, pair[1] + " rating");
+    });
+
+    if (data.scenarioBreakingUpdate.length < 80) markError("scenarioBreakingUpdate", bad, "Broken plugin scenario");
+    if (data.scenarioCannotRepro.length < 80) markError("scenarioCannotRepro", bad, "Cannot-reproduce scenario");
+    if (data.scenarioHardestProject.length < 80) markError("scenarioHardestProject", bad, "Hardest project");
+
+    if (!data.aiPolicyAccepted) markError("aiPolicyAccepted", bad, "AI policy declaration");
+
+    return bad;
+  }
+
+  function showSummary(bad, scroll) {
+    var box = $("#summary");
+    var list = $("#summary-list");
+    list.innerHTML = "";
+    bad.forEach(function (issue) {
+      var li = document.createElement("li");
+      var link = document.createElement("a");
+      link.textContent = issue.label;
+      link.addEventListener("click", function () {
+        if (!issue.el) return;
+        issue.el.scrollIntoView({ behavior: "smooth", block: "center" });
+        var input = issue.el.querySelector("input, textarea, select");
+        if (input) setTimeout(function () { input.focus(); }, 400);
+      });
+      li.appendChild(link);
+      list.appendChild(li);
+    });
+    box.classList.add("show");
+    if (scroll) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* --------------------------------------------------------- autosaving */
+  var saveTimer = null;
+
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collect()));
+        var note = $("#saved-note");
+        note.textContent = "Draft saved " + new Date().toLocaleTimeString();
+      } catch (error) {
+        $("#saved-note").textContent = "Couldn't save a draft in this browser — don't close the tab.";
+      }
+    }, 500);
+  }
+
+  function restore() {
+    var raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (error) { return; }
+    if (!raw) return;
+
+    var data;
+    try { data = JSON.parse(raw); } catch (error) { return; }
+    if (!data) return;
+
+    if (data.role) setRole(data.role);
+
+    Object.keys(data).forEach(function (key) {
+      var el = $("#" + key);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = Boolean(data[key]);
+      else if (typeof data[key] === "string" || typeof data[key] === "number") el.value = data[key];
+    });
+
+    ["javaApis", "javaDatabases", "javaLanguages", "skriptAddons"].forEach(function (name) {
+      if (!Array.isArray(data[name])) return;
+      $$('input[name="' + name + '"]').forEach(function (input) {
+        input.checked = data[name].indexOf(input.value) !== -1;
+      });
+    });
+
+    RATINGS.forEach(function (pair) {
+      if (!data[pair[0]]) return;
+      var hit = $('input[name="' + pair[0] + '"][value="' + data[pair[0]] + '"]');
+      if (hit) hit.checked = true;
+    });
+
+    if (Array.isArray(data.projects) && data.projects.length) {
+      projectsHost.innerHTML = "";
+      data.projects.forEach(function () { addProject(); });
+      while (projectsHost.children.length < 3) addProject();
+      $$(".proj", projectsHost).forEach(function (box, i) {
+        var project = data.projects[i];
+        if (!project) return;
+        box.querySelector('[data-p="name"]').value = project.name || "";
+        box.querySelector('[data-p="url"]').value = project.url || "";
+        box.querySelector('[data-p="description"]').value = project.description || "";
+      });
+    }
+
+    $("#f-di").classList.toggle("hidden", !$("#usesDI").checked);
+    syncAddonOther();
+    $("#saved-note").textContent = "Draft restored from your last visit.";
+  }
+
+  document.addEventListener("input", save);
+  document.addEventListener("change", save);
+
+  /* --------------------------------------------------------------- PDF */
+  var INK = [15, 23, 42];
+  var MUTED = [71, 85, 105];
+  var FAINT = [148, 163, 184];
+  var BRAND = [79, 70, 229];
+  var RULE = [214, 224, 238];
+
+  var BLANK = "Not answered";
+
+  function roleLabel(value) {
+    if (value === "JAVA") return "Java Developer";
+    if (value === "SKRIPT") return "Skript Developer";
+    return "Role not selected";
+  }
+
+  function shown(value) {
+    if (value === null || value === undefined) return BLANK;
+    if (Array.isArray(value)) return value.length ? value.join(", ") : BLANK;
+    var text = String(value).trim();
+    return text.length ? text : BLANK;
+  }
+
+  function buildPdf(data) {
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: "pt", format: "a4" });
+
+    var PW = doc.internal.pageSize.getWidth();
+    var PH = doc.internal.pageSize.getHeight();
+    var M = 52;
+    var W = PW - M * 2;
+    var y = M;
+
+    function ensure(needed) {
+      if (y + needed > PH - M - 24) { doc.addPage(); y = M; }
+    }
+
+    function heading(text) {
+      ensure(40);
+      y += 10;
+      doc.setFont("helvetica", "bold").setFontSize(9).setTextColor(BRAND[0], BRAND[1], BRAND[2]);
+      doc.text(text.toUpperCase(), M, y, { charSpace: 1.1 });
+      y += 7;
+      doc.setDrawColor(RULE[0], RULE[1], RULE[2]).setLineWidth(0.6).line(M, y, M + W, y);
+      y += 14;
+    }
+
+    function kv(label, value) {
+      ensure(30);
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(FAINT[0], FAINT[1], FAINT[2]);
+      doc.text(label, M, y);
+      y += 12;
+      var text = shown(value);
+      var missing = text === BLANK;
+      doc.setFontSize(10.5);
+      if (missing) doc.setFont("helvetica", "italic").setTextColor(180, 83, 9);
+      else doc.setFont("helvetica", "normal").setTextColor(INK[0], INK[1], INK[2]);
+      var lines = doc.splitTextToSize(text, W);
+      lines.forEach(function (line) { ensure(14); doc.text(line, M, y); y += 13; });
+      y += 5;
+    }
+
+    function para(label, text) {
+      if (label) {
+        ensure(26);
+        doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(FAINT[0], FAINT[1], FAINT[2]);
+        doc.text(label.toUpperCase(), M, y, { charSpace: 0.6 });
+        y += 13;
+      }
+      var body = shown(text);
+      doc.setFontSize(10);
+      if (body === BLANK) doc.setFont("helvetica", "italic").setTextColor(180, 83, 9);
+      else doc.setFont("helvetica", "normal").setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+      var lines = doc.splitTextToSize(body, W);
+      lines.forEach(function (line) { ensure(14); doc.text(line, M, y); y += 13.5; });
+      y += 9;
+    }
+
+    function ratingRow(label, value) {
+      ensure(24);
+      doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(INK[0], INK[1], INK[2]);
+      doc.text(label, M, y + 8);
+
+      var boxW = 13, gap = 3, startX = M + 130;
+      for (var i = 1; i <= 10; i++) {
+        var x = startX + (i - 1) * (boxW + gap);
+        if (i <= value) {
+          doc.setFillColor(BRAND[0], BRAND[1], BRAND[2]);
+          doc.roundedRect(x, y, boxW, 12, 2, 2, "F");
+        } else {
+          doc.setDrawColor(RULE[0], RULE[1], RULE[2]).setLineWidth(0.6);
+          doc.roundedRect(x, y, boxW, 12, 2, 2, "S");
+        }
+      }
+      if (value) {
+        doc.setFont("helvetica", "bold").setFontSize(10).setTextColor(INK[0], INK[1], INK[2]);
+        doc.text(value + "/10", startX + 10 * (boxW + gap) + 6, y + 9);
+      } else {
+        doc.setFont("helvetica", "italic").setFontSize(9).setTextColor(180, 83, 9);
+        doc.text("Not rated", startX + 10 * (boxW + gap) + 6, y + 9);
+      }
+      y += 22;
+    }
+
+    /* ---- title block ---- */
+    doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(BRAND[0], BRAND[1], BRAND[2]);
+    doc.text("DEVELOPER APPLICATION", M, y, { charSpace: 1.4 });
+    y += 26;
+
+    doc.setFont("helvetica", "bold").setFontSize(24).setTextColor(INK[0], INK[1], INK[2]);
+    doc.text(data.minecraftUsername || "Unnamed applicant", M, y);
+    y += 20;
+
+    var experience = data.yearsExperience ? data.yearsExperience + " years experience" : "Experience not given";
+    doc.setFont("helvetica", "normal").setFontSize(10.5).setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+    doc.text(
+      roleLabel(data.role) + "   \u00b7   " + experience + "   \u00b7   submitted " +
+      new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }),
+      M, y
+    );
+    y += 12;
+    doc.setDrawColor(BRAND[0], BRAND[1], BRAND[2]).setLineWidth(1.6).line(M, y, M + 64, y);
+    y += 12;
+
+    /* ---- applicant ---- */
+    heading("Applicant");
+    kv("Discord", data.discordUsername);
+    kv("Email", data.email);
+    kv("Age / Country / Timezone", shown(data.age) + "  \u00b7  " + shown(data.country) + "  \u00b7  " + shown(data.timezone));
+    kv("Availability", data.hoursPerWeek ? data.hoursPerWeek + " hours per week" : "");
+
+    /* ---- repository and proof ---- */
+    heading("Repository and proof of work");
+    kv("Open-source repository", data.repositoryUrl);
+    var links = data.proofLinks.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    kv("Proof links (" + links.length + ")", links.join("\n"));
+
+    if (!data.role) {
+      heading("Note");
+      para("", "No role was selected, so neither the Java nor the Skript question set was completed.");
+    }
+
+    /* ---- projects ---- */
+    var projects = data.projects.filter(function (project) {
+      return project.name || project.url || project.description;
+    });
+    heading("Projects (" + projects.length + ")");
+    if (!projects.length) para("", BLANK);
+    projects.forEach(function (project, i) {
+      ensure(50);
+      doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(INK[0], INK[1], INK[2]);
+      doc.text((i + 1) + ".  " + (project.name || "Untitled project"), M, y);
+      y += 13;
+      doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(BRAND[0], BRAND[1], BRAND[2]);
+      doc.splitTextToSize(project.url || "No link given", W).forEach(function (line) { ensure(12); doc.text(line, M, y); y += 11; });
+      y += 3;
+      para("", project.description);
+    });
+
+    /* ---- role-specific ---- */
+    if (data.role !== "SKRIPT") {
+      heading("Java experience");
+      kv("Minecraft APIs", data.javaApis.join(", "));
+      kv("Databases", data.javaDatabases.join(", "));
+      kv("Languages", data.javaLanguages.join(", "));
+      kv("Build tool", data.buildTool);
+      kv("Dependency injection", data.usesDI ? (data.diDetails || "Yes \u2014 no detail given") : "Not used");
+      para("Largest plugin", data.largestPlugin);
+    }
+    if (data.role !== "JAVA") {
+      heading("Skript experience");
+      var addons = data.skriptAddons.slice();
+      if (data.skriptAddonOther) addons.push(data.skriptAddonOther);
+      kv("Addons", addons.join(", "));
+      kv("Approximate lines of code", data.skriptLines);
+      para("Largest Skript", data.largestSkript);
+      para("Experience on large servers", data.largeServerExp);
+    }
+
+    /* ---- ratings ---- */
+    heading("Self-rated skills");
+    RATINGS.forEach(function (pair) { ratingRow(pair[1], data[pair[0]]); });
+    y += 6;
+
+    /* ---- craft ---- */
+    heading("How they work");
+    para("Optimisation techniques", data.optimisation);
+    para("Debugging workflow", data.debugging);
+
+    /* ---- scenarios ---- */
+    heading("Scenarios");
+    para("A recent Minecraft update broke your plugin. How do you fix it?", data.scenarioBreakingUpdate);
+    para("A player reports an issue you cannot reproduce. What steps do you take?", data.scenarioCannotRepro);
+    para("Describe your hardest development project.", data.scenarioHardestProject);
+
+    if (data.additionalInfo) {
+      heading("Additional information");
+      para("", data.additionalInfo);
+    }
+
+    /* ---- declaration ---- */
+    heading("Declaration");
+    ensure(46);
+    doc.setDrawColor(RULE[0], RULE[1], RULE[2]).setFillColor(248, 250, 252).setLineWidth(0.6);
+    var boxTop = y - 6;
+    var declaration = data.aiPolicyAccepted
+      ? "The applicant confirms they wrote this application themselves and can explain, modify and debug every line of code submitted with it."
+      : "The applicant did NOT tick the AI policy declaration.";
+    var declLines = doc.splitTextToSize(declaration, W - 24);
+    doc.roundedRect(M, boxTop, W, declLines.length * 12 + 20, 5, 5, "FD");
+    y += 8;
+    doc.setFont("helvetica", "normal").setFontSize(9.5).setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+    declLines.forEach(function (line) { doc.text(line, M + 12, y); y += 12; });
+    y += 16;
+
+    /* ---- page numbers ---- */
+    var pages = doc.internal.getNumberOfPages();
+    for (var page = 1; page <= pages; page++) {
+      doc.setPage(page);
+      doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(FAINT[0], FAINT[1], FAINT[2]);
+      doc.text((data.minecraftUsername || "Unnamed applicant") + "  \u00b7  " + roleLabel(data.role), M, PH - 26);
+      doc.text("Made by 90thstreet", PW / 2, PH - 26, { align: "center" });
+      doc.text("Page " + page + " of " + pages, PW - M, PH - 26, { align: "right" });
+    }
+
+    return doc;
+  }
+
+  function fileName(data) {
+    var safe = (data.minecraftUsername || "applicant").replace(/[^A-Za-z0-9_-]/g, "") || "applicant";
+    var part = data.role ? "-" + data.role.toLowerCase() : "";
+    var stamp = new Date().toISOString().slice(0, 10);
+    return "application-" + safe + part + "-" + stamp + ".pdf";
+  }
+
+  /* ------------------------------------------------------------- submit */
+  var lastData = null;
+
+  $("#app-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    var data = collect();
+
+    // Gaps are flagged, never blocking — the PDF exports either way and marks
+    // anything unanswered so the reviewer can see what's missing.
+    var bad = validate(data);
+    if (bad.length) showSummary(bad, false);
+    else $("#summary").classList.remove("show");
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert("The PDF library didn't load. Check your internet connection and refresh the page — your answers are saved.");
+      return;
+    }
+
+    lastData = data;
+    var name = fileName(data);
+
+    try {
+      buildPdf(data).save(name);
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong building the PDF. Your answers are saved — refresh and try again.");
+      return;
+    }
+
+    $("#pdf-name").textContent = name;
+
+    var notice = $("#gap-notice");
+    if (bad.length) {
+      $("#gap-text").textContent =
+        bad.length + (bad.length === 1 ? " question was" : " questions were") +
+        " left blank or incomplete. They appear as \u201cNot answered\u201d in the PDF \u2014 " +
+        "go back and fill them in if you'd rather send a complete application.";
+      notice.classList.add("show");
+    } else {
+      notice.classList.remove("show");
+    }
+
+    $("#form-shell").classList.remove("active");
+    $("#done").classList.add("active");
+    window.scrollTo(0, 0);
+  });
+
+  $("#redownload").addEventListener("click", function () {
+    if (lastData) buildPdf(lastData).save(fileName(lastData));
+  });
+
+  $("#edit-again").addEventListener("click", function () {
+    $("#done").classList.remove("active");
+    $("#form-shell").classList.add("active");
+    window.scrollTo(0, 0);
+  });
+
+  $("#start-over").addEventListener("click", function () {
+    if (!confirm("Clear every answer and start again? This can't be undone.")) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* nothing to clear */ }
+    location.reload();
+  });
+
+  restore();
+})();
+</script>
+</body>
+</html>
